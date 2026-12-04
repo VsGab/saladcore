@@ -1,0 +1,93 @@
+: +   128 b, xy-y ;
+: -   129 b, xy~y ;
+: and 130 b, xy-y ;
+: or  131 b, xy-y ;
+: 1+  132 b, y-y ;
+: 1-  133 b, y-y ;
+: shl 134 b, y-y ;
+: shr 135 b, y-y ;
+: ><  136 b, il ;
+: ly  137 b, il ;
+: neg 138 b, y-y ;
+: xor 140 b, xy-y ;
+: <  141 b,  xy~y ;
+: not 142 b, y-y ;
+: clz 144 b, y-y ;
+: =  145 b, xy-y ;
+: /= = not xy-y ;
+: >    >< < xy~y ;         # xcg, then less
+: <=   >< < not xy~y ;
+: >=   < not xy~y ;
+
+: wld 168 b, y-xy ;
+: wst 169 b, xy~y ; # (. addr val wst)
+: ld  170 b, y-xy ;
+: st  171 b, xy~y ; # (. addr val st)
+
+: _ -y ;
+: $ 167 b,  il ^ ;
+: drop 1 b, 143 b, v ;
+
+: TIB-LEN  3 GL i, -y drop ;
+: TIB      4 GL i, -y drop ; # addr of addr
+: LAST-C   5 GL i, -y drop ;
+: ARENA    6 GL i, -y drop ;
+: PAD      7 GL i, -y drop ;
+: *TIB TIB wld -x ;
+
+: comment var c)
+    begin
+        (! getc => c)
+    (while c 0 >= c  10 /=  and) ret);
+
+: token var c len)
+    (. LAST-C wld) xto c
+    begin
+        (! getc => c)
+    (while c 0 >=  c 33 <  and)
+    (. LAST-C c wst)
+    (. TIB-LEN 0 wst)
+    (. 0 c <) if
+        (. c 42 <) if
+            (. *TIB c st)
+            (. 1) to len
+            (. 0) to c
+        else
+            begin
+                (. *TIB len + c st)
+                (. len 1+) to len
+                (! getc => c)
+            (while len 256 <  41 c <  and)
+        endif
+        (. TIB-LEN len wst)
+        (. LAST-C c wst)
+    endif
+    ret) ;
+
+: <<1 1 b, 134 b, y-y ;     # Y <<= 1  (lit 1, shl)
+: <<3 3 b, 134 b, y-y ;     # Y <<= 3
+
+: dumptib var n i c)
+    (. TIB-LEN wld) xto n
+    begin
+        (. *TIB i + ld) xto c
+        (! c putc)
+        (. i 1+) to i
+    (while i n <) ret) ;
+
+: parsenum var n i res ok c)
+    (. TIB-LEN wld) xto n
+    (. 0 n <) to ok                      # empty token fails
+    begin
+        (. *TIB i + ld) xto c
+        (. 47 c < c 58 < and) if         # '0' <= c <= '9'
+            (. res <<3 res <<1 + c + 48 -) to res
+        else
+            (. 0) to ok
+        endif
+        (. i 1+) to i
+    (while i n < ok and)
+    (. res ok 1- or)                     # ok=1: res | 0, ok=0: res | -1
+    _ret ;
+
+# to be continued

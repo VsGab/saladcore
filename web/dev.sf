@@ -1,0 +1,44 @@
+: + 128 b, xy-y ;  : and 130 b, xy-y ;
+: shr8 8 b, 135 b,  y-y ;
+: wst 169 b, xy~y ;  # (. addr val wst)
+: $ 167 b, il ^ ; : _ -y ;
+
+: drop 1 b, 143 b, v ;
+: ARENA    6 GL i, drop -y ;
+: global: var gl) !GL to gl
+  (. ARENA gl wst) ret) ;
+
+: esc (! 27 ch) ;
+: quot (! 34 ch) ;
+: c; (! 59 ch) ;
+: c[ (! 91 ch) ;
+: putnl (! 10 putc) ;
+
+: clr var seq) # clear screen
+  global: s esc "[2J"| i, to seq
+  (! seq puts) ret) ;
+
+: snow of x y) var tmp)
+  ![
+    (!s => tmp)
+     !esc !c[ !y% !c; !x% (! 72 ch)
+    !|
+   (! tmp puts)
+  !] (! 42 putc) ret) ;
+
+: on_tap var e x y) to e  # Y arg -> e
+  (. e 127 and) to x
+  (. e shr8 127 and) to y
+  (! x y snow) ;
+
+'on_tap 2 isr
+
+#img 80x160, screen 200x240, ch 5x10
+clr s esc "[4;12H" | puts drop
+
+# sixel image below
+# img2sixel -i -e img.png
+s esc "Pq" quot
+"1;1;80;160-!21?_ooo!11w!12{-!21?B!26~-!23?N!24~-!24?N!23~-!25?!23~ooww[KC-!19?KKKk{MNN!8FBF!5B!5@BF]{_-!21?}F!6?W{}K!7?]^M!8?F~{-!6?_!13?^~???_oOGgCSCaAQBBa!12?_~^!18?_o-???Fm{~o_!12?FMWo_`!11@!7?_ooowmFB!15?__o}Z[UYOO-??FBB@?@BFM[{o_!6?_oww||~NAEE}{}{}}m]}!4~@H?`@FF]{o___OOGGCEAABB@@-!13?@BEMwo[~v~}~NH??H_??~v^}zn~|n~~~y__coyw[\N~w_-!16?{F!4?@@!4BFFEFEFfFFFVBBBRBBB~~@!6?@~~-!16?~!16?o~{[{|{[{\{}~~N!8?~~-!16?@N{o!12?w~v~v~}z~~|~~NB!6?_w^N-!18?@BFMWo__!5?AXF?\@XF@^?N[BE?__oWKMN\woo_-!13?_oWKCAA@@??@@BBAEE!11KMEEBB@@!8?@BF]{w-!11?w}B@!20?owowG!22?N~{o-!10?|~!23?!4@!25?^~{-!10?^~_!22?owww!25?_~~-!10?@F^{o!21?@@@!24?_~~B-!13?@BFM[wwo_!13?C]]]!22?o{~N@-!20?@BBFEMMKK[[WW!5o!12_!5oWW[MNFB@-!35?!8@B@@B!6@---"
+# end sixel
+esc "\" | puts drop putnl

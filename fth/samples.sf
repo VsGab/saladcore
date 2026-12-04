@@ -1,0 +1,161 @@
+: +   128 b, xy-y ;
+: -   129 b, xy~y ;
+: and 130 b, xy-y ;
+: or  131 b, xy-y ;
+: 1+  132 b, y-y ;
+: 1-  133 b, y-y ;
+: shl 134 b, xy-y ;
+: shr 135 b, xy-y ;
+: ><  136 b, y-y ;
+: ly  137 b, il ;
+: neg 138 b, y-y ;
+: xor 140 b, xy-y ;
+: <  141 b,  xy~y ;
+: not 142 b, y-y ;
+: clz 144 b, y-y ;
+: =  145 b, xy-y ;
+
+: wld 168 b, y-xy ;
+: wst 169 b, xy~y ; # (. addr val wst)
+: ld  170 b, y-xy ;
+: st  171 b, xy~y ;
+
+: 0y 240 b, il ;
+: y0 224 b, il ;
+
+: _ -y ;
+: $ 167 b,  il ^ ;
+: .drop 143 b, il ;
+: .1drop 1 b, 143 b, il ;
+: drop .1drop v ;
+: drop2 2 b, .drop v v ;
+: drop3 3 b, .drop v v v ;
+: nip   0y 1 b, .drop y0 v ;
+: nip2  0y 2 b, .drop y0 v v ;
+: putnl (! 10 putc) ;
+: nl (! 10 ch) ;
+
+: ARENA    6 GL i, drop -y ;
+: global: var gl) !GL to gl (. ARENA gl wst) ret) ;
+
+# -------- SAMPLES --------
+s"-------- SAMPLES --------" | puts drop
+putnl
+
+# conditional
+: max of a b)
+    (. a b <) if
+        (. b )
+    else
+        (. a)
+    endif _ret ;
+40 30 max nip2 ds drop
+60 90 max nip2 ds drop
+putnl
+
+# string building and ANSI escape seq
+: |puts !| !puts .1drop ;
+: esc (! 27 ch) ;
+
+s esc "[2J" |puts
+s esc "[2;16H" |puts
+s "╭─────╮" |puts
+s esc "[3;16H" |puts
+s "│HELLO│" |puts
+s esc "[4;16H" |puts
+s "╰─────╯" |puts
+putnl
+
+
+# string to int hash map
+hmap
+    s"ab"|  1 sh,
+    s"abc"| 2 sh,
+    s"acb"| 3 sh,
+    s"ad"|  4 sh,
+    s"bc"|  555 sh,
+    s"ad"|  6 sh,
+    s"gf"|  7 sh,
+    s"ac"|  8 sh,
+    s"gs"|  9 sh,
+s"bc"| *sh val nip2 ds drop
+putnl
+
+# global data
+: greet global: s"hello world" nl | i, _ret ;
+greet puts drop
+putnl
+
+# conditional print
+: guess of num) var ok nok)
+    global: s"CORRECT" nl | i, to ok
+            s"TRY AGAIN" nl | i, to nok
+    (. 42 num =) if
+        (! ok puts)
+    else
+        (! nok puts)
+    endif ret) ;
+11 guess drop
+42 guess drop
+putnl
+
+# loop
+: putsp (! 32 putc) ;
+: count-to of n) var i)
+    begin
+        (! pr) !putsp
+        (. i 1+ ) to i
+    (while i n < ) !putnl ret) ;
+10 count-to drop
+putnl
+
+
+# bit ops
+: log2 of val) (. val clz 31 xor) to val ;
+1 log2
+16 log2
+128 log2
+ds drop3 putnl
+
+# arrays
+: range of n) var nums i)
+    (! arr => nums)
+    begin
+        (! nums i a,)
+        (. i 1+ ) to i
+    (while i n < )
+    ret nums) ;
+: apr of ar) var n i)
+    (! ar alen => n )
+    begin
+        (! ar i *a ! $pr) !putsp
+        (. i 1+ ) to i
+    (while i n < ) !putnl ret) ;
+7 range apr
+drop2 putnl
+
+# string formatting
+: echo of num) var head r)
+    global: s"Value: "| i, to head
+    (!s => r)
+        # (! r head s+) (! r num %) (! r nl)
+        # r is TOS, shortened:
+        !head s+ !num% !nl
+    !| ret r) ;
+[ 42 echo puts ] drop2
+putnl
+
+# mixed hash map
+hmap
+    s"id"|  99 sh,
+    s"name"| s"John Smith"| sh,
+s"id"| *sh val pr drop2
+putnl
+s"name"| *sh val puts drop2
+putnl putnl
+
+: intmin var x) (. 2147483647 1+) to x !pr !putnl ret) ;
+intmin
+
+putnl
+

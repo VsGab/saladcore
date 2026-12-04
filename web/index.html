@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saladcore demo</title>
+    <link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon">
+    <link rel="stylesheet" href="mono.css">
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+</head>
+<body>
+    <hr/>
+    <div class="row">
+        <div class="col">
+            <textarea id="editor" spellcheck="false"></textarea>
+        </div>
+        <div class="col">
+            <button id="reset">RESET</button>
+            <button id="run">RUN &gt;</button>
+        </div>
+        <div class="col">
+            <div class="tui-input-box">
+                <canvas id="pxscreen" class="over"></canvas>
+                <input type="text" id="kbd-input" class="over">
+                <pre id="screen">...</pre>
+            </div>
+        </div>
+    </div>
+    <hr/>
+    <script src="main.js"></script>
+</body>
+</html>
