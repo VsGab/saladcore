@@ -235,6 +235,7 @@ nins translate_op_ins(sfjit_ctx *ctx , unsigned char op, int rel_voff) {
         case i_mul: return imul;
         case i_sxld: return sxld;
 
+        // TODO i_ycall needs sfjit_func_addr wrapper via sig
         case i_loop: return loop_ins(ctx, rel_voff, ctx->lit);
         case i_jmp: push_fwjmp(ctx); return jmp;
         case i_jz: push_fwjmp(ctx); return jz;

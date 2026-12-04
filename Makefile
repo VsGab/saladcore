@@ -1,9 +1,9 @@
 OUT := build
 CC=clang
 ROOT_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-CFLAGS=-Wall -I$(ROOT_DIR)
+CFLAGS=-Wall -I$(ROOT_DIR) -g3 -O0
 WASM_LDFLAGS=-Wl,--allow-undefined -Wl,--lto-O3 -Wl,--no-entry -Wl,--export-all
-WASM_FLAGS=-O3 -nostdlib -flto -fno-builtin -fwrapv
+WASM_FLAGS=-nostdlib -flto -fno-builtin -fwrapv
 JIT_ARCH=x64
 
 all: $(OUT)/vm_run $(OUT)/jit_run $(OUT)/salad.wasm
@@ -12,10 +12,10 @@ $(OUT):
 	mkdir -p $@
 
 $(OUT)/csf_tests: fth/c_tests.c vm.c saladforth.c | $(OUT)
-	$(CC) -o $@ $^ $(CFLAGS) -g3 -O0
+	$(CC) -o $@ $^ $(CFLAGS)
 
 $(OUT)/sfsf_tests: fth/sf_tests.c vm.c saladforth.c | $(OUT)
-	$(CC) -o $@ $^ $(CFLAGS) -g3 -O0
+	$(CC) -o $@ $^ $(CFLAGS)
 
 $(OUT)/sf.c: saladforth.c $(wildcard *.h) | $(OUT)
 	cat config.h defs.h utils.h saladforth.h opcodes.h data.h \
@@ -23,7 +23,7 @@ $(OUT)/sf.c: saladforth.c $(wildcard *.h) | $(OUT)
 		saladforth.c |  grep -vE '#(include|pragma)' > $(OUT)/sf.c
 
 $(OUT)/vm_run: vm_main.c vm.c saladforth.c $(wildcard *.h) | $(OUT)
-	$(CC) -o $@ vm_main.c vm.c saladforth.c $(CFLAGS) -g3 -O0
+	$(CC) -o $@ vm_main.c vm.c saladforth.c $(CFLAGS)
 
 $(OUT)/bridge.o: jit/$(JIT_ARCH)_bridge.s | $(OUT)
 	as -g  jit/$(JIT_ARCH)_bridge.s -o $@
@@ -31,10 +31,10 @@ $(OUT)/bridge.o: jit/$(JIT_ARCH)_bridge.s | $(OUT)
 $(OUT)/jit_run: jit/jit.c jit/$(JIT_ARCH).c $(OUT)/bridge.o  \
 				jit/jit_main.c saladforth.c $(wildcard *.h) $(wildcard jit/*.h) | $(OUT)
 	$(CC) -o $@ jit/jit_main.c jit/jit.c jit/$(JIT_ARCH).c \
-		saladforth.c $(OUT)/bridge.o $(CFLAGS) -g3 -O0
+		saladforth.c $(OUT)/bridge.o $(CFLAGS)
 
 $(OUT)/jit_loader: jit/jit_loader.c $(OUT)/bridge.o | $(OUT)
-	$(CC) -o $@ jit/jit_loader.c $(OUT)/bridge.o $(CFLAGS) -Wno-unused-function -g3 -O0
+	$(CC) -o $@ jit/jit_loader.c $(OUT)/bridge.o $(CFLAGS) -Wno-unused-function
 
 web/salad.wasm: $(OUT)
 	ln -s $(abspath $(OUT))/salad.wasm web/salad.wasm

@@ -6,7 +6,7 @@
 
 static const char* OPCODE_STR[64] = {
     "add", "sub", "and", "or", "inc", "dec", "shl", "shr",
-    "xcg", "l2y", "neg", "l2x","xor", "less", "not", "dadj",
+    "xcg", "l2y", "neg", "l2x","xor", "less", "not", "drop",
     "clz", "eq", "?", "?", "?", "?", "?", "?",
     "?", "?", "?", "?", "?", "?", "?", "mul",
     "eypo", "eypu", "expo", "expu", "lpu", "?", "?", "ypu",

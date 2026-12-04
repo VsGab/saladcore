@@ -254,6 +254,7 @@ static void init_builtin_words(sf_ctx *ctx) {
 #ifdef DEBUG_BUILTINS
         print("BUILTIN #"); printnum(ctx, sig); print(" @ "); printnum(ctx, xt); print("\n");
 #endif
+        (void)xt;
     }
 }
 
