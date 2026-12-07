@@ -1,5 +1,7 @@
 # saladcore - A hybrid stack machine
 
+Note: This version is now archived, check out latest version on [main branch](https://github.com/VsGab/saladcore/tree/main)
+
 ### Main characteristics
 - fixed size 8-bit instructions
 - variable precision literals via concatenation
